@@ -59,6 +59,17 @@ def compare_scans(old_hashes, new_hashes):
         
     return added, modified, deleted
 
+def create_report(added, modified, deleted):
+    report = {}
+
+    report["added"] = added
+    report["modified"] = modified
+    report["deleted"] = deleted
+    report["total_changes"] = len(added) + len(modified) + len(deleted)
+
+    return report
+
+
 import sys
 
 def main():

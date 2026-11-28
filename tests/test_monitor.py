@@ -275,6 +275,29 @@ class TestIntegration(unittest.TestCase):
             mock_print.assert_any_call("Deleted:", ["old.txt"])
             self.assertEqual(baseline.read_text(), original_baseline)
             
+from monitor import create_report
+
+class TestCreateTrport(unittest.TestCase):
+
+    def test_create_report(self):
+        added = ["new.txt", "hello.txt"]
+        modified = ["notes.txt"]
+        deleted = ["old.txt", "report.txt"]
+
+        report = create_report(added, modified, deleted)
+
+        self.assertEqual(
+            report["added"], added
+        )
+        self.assertEqual(
+            report["modified"], modified
+        )
+        self.assertEqual(
+            report["deleted"], deleted
+        )
+        self.assertEqual(
+            report["total_changes"], 5
+        )
 
 
 

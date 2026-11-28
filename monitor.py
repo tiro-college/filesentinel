@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import json
+from datetime import datetime, timezone
 
 def hash_file(file_path):
     hasher = hashlib.sha256()
@@ -59,6 +60,7 @@ def compare_scans(old_hashes, new_hashes):
         
     return added, modified, deleted
 
+
 def create_report(added, modified, deleted):
     report = {}
 
@@ -66,9 +68,14 @@ def create_report(added, modified, deleted):
     report["modified"] = modified
     report["deleted"] = deleted
     report["total_changes"] = len(added) + len(modified) + len(deleted)
+    report["timestamp"] = datetime.now(timezone.utc).isoformat()
 
     return report
 
+def save_report(report, output_file):
+
+    with open(output_file, "w") as file:
+        json.dump(report, file, indent=4)
 
 import sys
 
@@ -137,6 +144,9 @@ def main():
         print("Modified:", modified)
         print("Deleted:", deleted)
 
+        report = create_report(added, modified, deleted)
+        report_path = Path(baseline_path).with_suffix(".report.json")
+        save_report(report, report_path)
 
     else:
         print("Unknown command")

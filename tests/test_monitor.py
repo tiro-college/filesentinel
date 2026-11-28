@@ -4,6 +4,8 @@ from monitor import compare_scans
 from monitor import hash_file
 from pathlib import Path
 import tempfile
+from datetime import datetime, timezone
+from monitor import save_report
 
 
 
@@ -270,10 +272,23 @@ class TestIntegration(unittest.TestCase):
                 with patch("builtins.print") as mock_print:
                     main()
 
+            report_path = baseline.with_suffix(".report.json")
+            self.assertTrue(report_path.is_file())
+            
+            with open(report_path, "r") as file:
+                saved_report = json.load(file)
+
+                
+
             mock_print.assert_any_call("Added:", ["new.txt"])
             mock_print.assert_any_call("Modified:", ["notes.txt"])
             mock_print.assert_any_call("Deleted:", ["old.txt"])
             self.assertEqual(baseline.read_text(), original_baseline)
+            self.assertEqual(saved_report["added"], ["new.txt"])
+            self.assertEqual(saved_report["modified"], ["notes.txt"])
+            self.assertEqual(saved_report["deleted"], ["old.txt"])
+            self.assertEqual(saved_report["total_changes"], 3)
+            
             
 from monitor import create_report
 
@@ -298,8 +313,31 @@ class TestCreateTrport(unittest.TestCase):
         self.assertEqual(
             report["total_changes"], 5
         )
+        self.assertIn("timestamp", report)
+        timestamp = datetime.fromisoformat(report["timestamp"])
+        self.assertIsNotNone(timestamp.tzinfo)
 
+class TestSaveReport(unittest.TestCase):
 
+    def test_save_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output_file = Path(folder) / "report.json"
+
+            report = {
+                "added" : ["new.txt"],
+                "modified" : ["notes.txt"],
+                "deleted" : [],
+                "total_changes" : 2
+            }
+
+            save_report(report, output_file)
+
+            with open(output_file, "r") as file:
+                loaded_report = json.load(file)
+
+            self.assertEqual(
+                loaded_report, report
+            )
 
 
 if __name__ == "__main__":

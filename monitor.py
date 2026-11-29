@@ -98,16 +98,20 @@ def main():
     if command == "init":
         print("Initializing FileSentinel...")
 
-        folder = Path(folder_path)
+        folder = Path(folder_path).resolve()
         if not folder.is_dir():
             print("Error: Invalid directory.")
             return
 
 
-        baseline = Path(baseline_path)
+        baseline = Path(baseline_path).resolve()
 
         if baseline.exists():
             print("Error: Baseline already exists.")
+            return
+
+        if baseline.is_relative_to(folder):
+            print("Error: Baseline cannot be inside the monitored directory.")
             return
 
         file_hashes = scan_directory(folder_path)
@@ -120,10 +124,15 @@ def main():
     elif command == "check":
         print("Checking file integrity...")
 
-        folder = Path(folder_path)
+        folder = Path(folder_path).resolve()
+        baseline = Path(baseline_path).resolve()
         
         if not folder.is_dir():
             print("Error: Invalid directory.")
+            return
+
+        if baseline.is_relative_to(folder):
+            print("Error: Baseline cannot be inside the monitored directory.")
             return
 
         try:

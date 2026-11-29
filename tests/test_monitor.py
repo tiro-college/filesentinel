@@ -236,6 +236,86 @@ class TestMain(unittest.TestCase):
             mock_load.assert_not_called()    
             mock_print.assert_any_call("Error: Invalid directory.")
 
+    def test_init_baseline_inside_monitored_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            monitored = root / "monitored"
+            monitored.mkdir()
+
+            baseline = monitored / "baseline.json"
+
+            with patch("sys.argv", ["monitor.py", "init", str(monitored), str(baseline)]):
+                with patch("builtins.print") as mock_print:
+                    main()
+
+            mock_print.assert_any_call("Error: Baseline cannot be inside the monitored directory.")
+            self.assertFalse(baseline.exists())
+
+
+
+
+    def test_check_baseline_inside_monitored_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            monitored = root / "monitored"
+            monitored.mkdir()
+
+            baseline = monitored / "baseline.json"
+
+            with patch("sys.argv", [
+                "monitor.py",
+                "check",
+                str(monitored),
+                str(baseline)
+            ]):
+                with patch("monitor.load_baseline") as mock_load:
+                    with patch("builtins.print") as mock_print:
+                        main()
+
+        mock_print.assert_any_call("Error: Baseline cannot be inside the monitored directory.")    
+        mock_load.assert_not_called()
+        
+      
+    def test_check_no_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            monitored = root / "monitored"
+            monitored.mkdir()
+
+            baseline = root / "baseline.json"
+
+            (monitored / "notes.txt").write_text("Hello")
+
+            with patch("sys.argv", ["monitor.py", "init", str(monitored), str(baseline)]):
+                with patch("builtins.print") as mock_print:
+                    main()
+
+            self.assertTrue(baseline.is_file())
+
+            with patch("sys.argv", ["monitor.py", "check", str(monitored), str(baseline)]):
+                with patch("builtins.print") as mock_print:
+                    main()
+  
+            mock_print.assert_any_call("Added:", [])
+            mock_print.assert_any_call("Modified:", [])
+            mock_print.assert_any_call("Deleted:", [])
+
+   
+            report_path = baseline.with_suffix(".report.json")
+
+            self.assertTrue(report_path.is_file())
+
+            with open(report_path, "r") as file:
+                saved_report = json.load(file)
+
+            self.assertEqual(saved_report["added"], [])
+            self.assertEqual(saved_report["modified"], [])
+            self.assertEqual(saved_report["deleted"], [])
+            self.assertEqual(saved_report["total_changes"], 0)
+            self.assertIn("timestamp", saved_report)
+
 
 class TestIntegration(unittest.TestCase):
      

@@ -177,10 +177,18 @@ class TestMain(unittest.TestCase):
             ) 
 
     def test_check_missing_baseline(self):
-        with patch("sys.argv", ["monitor.py", "check", "sample_files", "baseline.json"]):
-            with patch("monitor.load_baseline", side_effect=FileNotFoundError):
-                with patch("builtins.print") as mock_print:
-                    main()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            monitored = root / "monitored"
+            monitored.mkdir()
+
+            baseline = root / "baseline.json"
+
+            with patch("sys.argv", ["monitor.py", "check", str(monitored), str(baseline)]):
+                with patch("monitor.load_baseline", side_effect=FileNotFoundError):
+                    with patch("builtins.print") as mock_print:
+                        main()
 
         mock_print.assert_any_call("Checking file integrity...")  
         mock_print.assert_any_call("Error: No baseline found\n 'Run py monitor.py init' first")
@@ -188,10 +196,18 @@ class TestMain(unittest.TestCase):
     def test_check_invalid_json(self):
         error = json.JSONDecodeError("Invalid JSON", "invalid", 0)
 
-        with patch("sys.argv", ["monitor.py", "check", "sample_files", "baseline.json"]):
-            with patch("monitor.load_baseline", side_effect=error):
-                with patch("builtins.print") as mock_print:
-                    main()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            monitored = root / "monitored"
+            monitored.mkdir()
+
+            baseline = root / "baseline.json"
+
+            with patch("sys.argv", ["monitor.py", "check", str(monitored), str(baseline)]):
+                with patch("monitor.load_baseline", side_effect=error):
+                    with patch("builtins.print") as mock_print:
+                        main()
 
         mock_print.assert_any_call(
             "Checking file integrity..."

@@ -388,7 +388,7 @@ class TestIntegration(unittest.TestCase):
             
 from monitor import create_report
 
-class TestCreateTrport(unittest.TestCase):
+class TestCreateReport(unittest.TestCase):
 
     def test_create_report(self):
         added = ["new.txt", "hello.txt"]

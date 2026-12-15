@@ -101,11 +101,11 @@ Generated report (`demo_baseline.report.json`):
 
 ## How it works
 
-1. **File hashing:** FileSentinel uses Python's hashlib library to calculate SHA-256 hashes. Files are read in 8 KB chunks rather than loaded entirely into memory.
-2. **Directory scanning:** Python's pathlib recursively traverses the monitored directory and identifies files.
-3. **Baseline creation:** File paths and their corresponding hashes are stored in a JSON file. Paths are stored relative to the monitored folder, with forward slashes (relative_to(folder).as_posix()).
-3. **Comparison:** A new scan is compared against the original baseline to identify added, modified, and deleted files.
-4. **Reporting:** Detected changes are organized into a report dictionary and exported as a formatted JSON file.
+1. **File hashing:** FileSentinel uses Python's ```hashlib``` library to calculate SHA-256 hashes. Files are read in 8 KB chunks rather than loaded entirely into memory.
+2. **Directory scanning:** Python's ```pathlib``` recursively traverses the monitored directory and identifies files.
+3. **Baseline creation:** File paths and their corresponding hashes are stored in a JSON file. Paths are stored relative to the monitored folder, with forward slashes (```relative_to(folder).as_posix()```), so the baseline still works if the folder is moved or checked on another OS..
+4. **Comparison:** A new scan is compared against the original baseline to identify added, modified, and deleted files.
+5. **Reporting:** Detected changes are organized into a report dictionary and exported as a formatted JSON file.
 
 ## Running the tests
 
@@ -131,8 +131,8 @@ The project currently includes 22 automated tests covering:
 - Implement nonzero exit codes for failed commands to improve automation and scripting support.
 - Add configurable file exclusions and directory ignore patterns.
 - Add report history so users can retain and compare results from multiple scans.
-- Improve command-line usability with a dedicated help interface[Use argparse for built-in --help and argument validation].
+- Improve command-line usability with a dedicated help interface. Use argparse for built-in --help and argument validation.
 
 ## Author
 
-Built by [Tiro College](https://github.com/tiro-college). [LinkedIn](https://www.linkedin.com/in/your-profile)
+Built by [Tiro College](https://github.com/tiro-college). [LinkedIn](https://www.linkedin.com/in/tiro-college)

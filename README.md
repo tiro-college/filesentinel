@@ -94,16 +94,16 @@ Generated report (`demo_baseline.report.json`):
 
 ## Design decisions
 
-- **Why SHA-256?** When FileSentinel scans a file, it calculates its SHA-256 hash and stores it in the baseline. During a later scan, it calculates the hash again and compares the two values. SHA-256 provides a reliable cryptographic hash for detecting changes in file contents. Even a small modification produces a different hash. SHA-256 was preferred over other methods such as MD5 and SHA-1 as it is more secure because it is significantly more resistant to collision attacks. It is good to be mindful of attacks as an attacker who could create a malicious file with the same hash as the original could swap it in, and FileSentinel would never notice.
+- **Why SHA-256?** When FileSentinel scans a file, it calculates its SHA-256 hash and stores it in the baseline. During a later scan, it calculates the hash again and compares the two values. SHA-256 provides a reliable cryptographic hash for detecting changes in file contents. Even a small modification produces a different hash. SHA-256 was preferred over other methods such as MD5 and SHA-1 as it is more secure because it is significantly more resistant to collision attacks. This matters because an attacker who could create a malicious file with the same hash as the original could swap it in, and FileSentinel would never notice.
 - **Why must the baseline live outside the monitored folder?** Storing the baseline inside the monitored directory would cause FileSentinel to detect its own baseline as a new file. Keeping it outside avoids this problem. Additionally the baseline must be separate because it is the trusted reference point. If an attacker can modify both the monitored files and their reference hashes, FileSentinel can no longer reliably detect tampering.
 - **Why can't ```init``` overwrite an existing baseline?** The baseline is the original reference point for detecting file changes. Once created, it should remain unchanged unless someone deliberately decides to establish a new reference. ```init``` establishes trust; ```check``` verifies trust. Allowing ```init``` to overwrite an existing baseline means if someone re-ran ```init``` after files were tampered with, the tampered state would become the new "normal," and every later check would report nothing.
-- **Why separate CLI error handling from helper functions?** The ```main()``` function handles user-facing command-line errors, while helper functions focus on specific operations. Helpers like load_baseline raise exceptions so the caller decides what to do, and ```main()``` catches them and prints readable messages.
+- **Why separate CLI error handling from helper functions?** The ```main()``` function handles user-facing command-line errors, while helper functions focus on specific operations. Helpers like ```load_baseline``` raise exceptions so the caller decides what to do, and ```main()``` catches them and prints readable messages.
 
 ## How it works
 
 1. **File hashing:** FileSentinel uses Python's ```hashlib``` library to calculate SHA-256 hashes. Files are read in 8 KB chunks rather than loaded entirely into memory.
 2. **Directory scanning:** Python's ```pathlib``` recursively traverses the monitored directory and identifies files.
-3. **Baseline creation:** File paths and their corresponding hashes are stored in a JSON file. Paths are stored relative to the monitored folder, with forward slashes (```relative_to(folder).as_posix()```), so the baseline still works if the folder is moved or checked on another OS..
+3. **Baseline creation:** File paths and their corresponding hashes are stored in a JSON file. Paths are stored relative to the monitored folder, with forward slashes (```relative_to(folder).as_posix()```), so the baseline still works if the folder is moved or checked on another OS.
 4. **Comparison:** A new scan is compared against the original baseline to identify added, modified, and deleted files.
 5. **Reporting:** Detected changes are organized into a report dictionary and exported as a formatted JSON file.
 
@@ -131,7 +131,7 @@ The project currently includes 22 automated tests covering:
 - Implement nonzero exit codes for failed commands to improve automation and scripting support.
 - Add configurable file exclusions and directory ignore patterns.
 - Add report history so users can retain and compare results from multiple scans.
-- Improve command-line usability with a dedicated help interface. Use argparse for built-in --help and argument validation.
+- Improve command-line usability with a dedicated help interface. Use ```argparse``` for built-in ```--help``` and argument validation.
 
 ## Author
 
